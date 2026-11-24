@@ -19,7 +19,6 @@ type Level = {
   aspectRatio: number;
 };
 type Phase = 'intro' | 'playing' | 'results';
-type CropSize = { width: number; height: number };
 
 const gridSize = 5;
 const cropsPerLevel = 3;
@@ -49,7 +48,6 @@ export default function AdaaScreen() {
   const [score, setScore] = useState(0);
   const [attempts, setAttempts] = useState(0);
   const [elapsed, setElapsed] = useState(0);
-  const [cropSize, setCropSize] = useState<CropSize>({ width: 0, height: 0 });
   const startedAt = useRef<number | null>(null);
   const currentLevel = levels[levelIndex];
   const currentTargets = targets[levelIndex] ?? [];
@@ -114,7 +112,6 @@ export default function AdaaScreen() {
     }
     setLevelIndex((index) => index + 1);
     setCropIndex(0);
-    setCropSize({ width: 0, height: 0 });
   }
 
   function retrySave() {
@@ -176,27 +173,19 @@ export default function AdaaScreen() {
               accessibilityLabel={`Recorte ${cropIndex + 1} de ${cropsPerLevel}`}
               style={[styles.cropWindow, { aspectRatio: currentLevel.aspectRatio, borderColor: palette.border }]}
             >
-              <View
-                onLayout={(event) => {
-                  const { width, height } = event.nativeEvent.layout;
-                  if (width !== cropSize.width || height !== cropSize.height) setCropSize({ width, height });
-                }}
-                style={styles.cropViewport}
-              >
-                {cropSize.width > 0 && cropSize.height > 0 ? (
-                  <Image
-                    accessibilityLabel="Recorte da imagem"
-                    resizeMode="contain"
-                    source={currentLevel.image}
-                    style={{
-                      position: 'absolute',
-                      left: -(targetCell % gridSize) * cropSize.width,
-                      top: -Math.floor(targetCell / gridSize) * cropSize.height,
-                      width: cropSize.width * gridSize,
-                      height: cropSize.height * gridSize,
-                    }}
-                  />
-                ) : null}
+              <View style={styles.cropViewport}>
+                <Image
+                  accessibilityLabel="Recorte da imagem"
+                  resizeMode="stretch"
+                  source={currentLevel.image}
+                  style={{
+                    position: 'absolute',
+                    left: `${-(targetCell % gridSize) * 100}%`,
+                    top: `${-Math.floor(targetCell / gridSize) * 100}%`,
+                    width: `${gridSize * 100}%`,
+                    height: `${gridSize * 100}%`,
+                  }}
+                />
               </View>
             </View>
           ) : null}
